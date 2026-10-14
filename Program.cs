@@ -19,7 +19,6 @@ namespace WelcomeToParadise
         const int MadnessMaximum = 10;
         const int MadnessCrisisThreshold = 10;
         const int MaxAgonyTurns = 3;
-
         // ═══════════════════════════════════════════════════════════
         // ПЕРЕМЕННЫЕ
         // ═══════════════════════════════════════════════════════════
@@ -31,7 +30,7 @@ namespace WelcomeToParadise
         static bool isGameRunning;
 
         // ═══════════════════════════════════════════════════════════
-        // ТОЧКА ВХОДА
+        // Мейн
         // ═══════════════════════════════════════════════════════════
         static void Main(string[] args)
         {
@@ -280,18 +279,8 @@ namespace WelcomeToParadise
             Console.ReadKey();
         }
 
-
-
-
-
-
-
         /*static void Main(string[] args)
         {
-
-
-
-
             // faith = -10 ... +10; madness = 0 ... 10; welfare = 0 ... 10; turn = 0 ... 1; 
             int faith = 4, madness = 0, welfare = 0, turn = 0, aTurn = 0;
 
@@ -306,14 +295,6 @@ namespace WelcomeToParadise
             Console.WriteLine("Капитан, на Эспандор прибыл фрегат, который доставляет нам припасы. Однако на нем отсутсвует необходимая защита, по донесению от проверящих служб. Что прикажете ?");
             Console.WriteLine("Варианты ответов: A, B, C");
             Console.ReadKey();
-
-
-
-
-
-
-
-
 
             *//*// Визуализация дома, возможное прибежище для игрока, или какой-нибудь фракции. Сделано руками
             Console.WriteLine(@"   /===/|
