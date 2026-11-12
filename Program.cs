@@ -8,9 +8,7 @@ namespace WelcomeToParadise
 {
     internal class Program
     {
-        // ═══════════════════════════════════════════════════════════
         // КОНСТАНТЫ
-        // ═══════════════════════════════════════════════════════════
         const int FaithMinimum = -10;
         const int FaithMaximum = 10;
         const int ProsperityMinimum = 0;
@@ -19,9 +17,8 @@ namespace WelcomeToParadise
         const int MadnessMaximum = 10;
         const int MadnessCrisisThreshold = 10;
         const int MaxAgonyTurns = 3;
-        // ═══════════════════════════════════════════════════════════
+
         // ПЕРЕМЕННЫЕ
-        // ═══════════════════════════════════════════════════════════
         static int currentFaith;
         static int currentProsperity;
         static int currentMadness;
@@ -29,9 +26,7 @@ namespace WelcomeToParadise
         static int agonyTurnCounter;
         static bool isGameRunning;
 
-        // ═══════════════════════════════════════════════════════════
         // Мейн
-        // ═══════════════════════════════════════════════════════════
         static void Main(string[] args)
         {
             try
@@ -42,6 +37,10 @@ namespace WelcomeToParadise
             {
 
             }
+
+            Console.WriteLine("Добро пожаловать в Райский Мир Эспандор!");
+            Console.WriteLine("Нажмите любую клавишу, чтобы начать...");
+            Console.ReadKey();
 
             InitializeGame();
 
@@ -58,14 +57,15 @@ namespace WelcomeToParadise
                 }
             }
 
+            Console.Clear();
             Console.WriteLine("\n=== КОНЕЦ ИГРЫ ===");
+            Console.WriteLine($"\nВаш итоговый ход: {currentTurn}");
+            Console.WriteLine($"Вера: {currentFaith} Благосостояние: {currentProsperity} Безумие: {currentMadness}\n");
             Console.WriteLine("Нажмите любую клавишу для выхода...");
             Console.ReadKey();
         }
 
-        // ═══════════════════════════════════════════════════════════
         // ИНИЦИАЛИЗАЦИЯ
-        // ═══════════════════════════════════════════════════════════
         static void InitializeGame()
         {
             currentFaith = 2;
@@ -76,9 +76,7 @@ namespace WelcomeToParadise
             isGameRunning = true;
         }
 
-        // ═══════════════════════════════════════════════════════════
         // ЭКРАН
-        // ═══════════════════════════════════════════════════════════
         static void DisplayGameScreen()
         {
             Console.Clear();
@@ -92,20 +90,16 @@ namespace WelcomeToParadise
 
         static void DisplayHeroStatus()
         {
-            Console.WriteLine();
-            Console.WriteLine("Ход: " + currentTurn);
-            Console.WriteLine("Вера: " + currentFaith +
-                              "  |  Благосостояние: " + currentProsperity +
-                              "  |  Безумие: " + currentMadness);
-            Console.WriteLine("---------------------------------------");
-            Console.WriteLine();
+            Console.WriteLine($"\nХод: {currentTurn}");
+            Console.WriteLine($"Вера: {currentFaith} Благосостояние: {currentProsperity} Безумие: {currentMadness}\n");
+            Console.WriteLine("--------------------------------------\n");
         }
 
         static void DisplayCurrentEvent()
         {
             Console.WriteLine("--- Событие: Безопасность? А зачем? ---");
             Console.WriteLine("Капитан, к нам прилетел фрегат снабжения с боеприпасами,");
-            Console.WriteLine("с ними все в порядке, но они запросили у вас поддержку и защиту.");
+            Console.WriteLine("с ними все в порядке, но они запросили у вас поддержку и защиту.\n");
             Console.WriteLine("По их словам, на них напали отродья хаоса в варпе, выделить им отряд?.\n");
             Console.WriteLine("  1 - Выделить им свободный взвод: Ангарус");
             Console.WriteLine("  2 - Выделить им взводы: Ангарус, Иркутус");
@@ -131,15 +125,18 @@ namespace WelcomeToParadise
             ");
         }
 
-        // ═══════════════════════════════════════════════════════════
         // ВВОД
-        // ═══════════════════════════════════════════════════════════
         static int ReadPlayerCommand()
         {
             while (true)
             {
-                Console.Write("Ваш выбор (1-3): ");
+                Console.Write("Ваш выбор (1-3): \nДля выхода из игры, напишите 'exit' или 'q'");
                 string input = Console.ReadLine();
+
+                if (input == "exit" || input == "q")
+                {
+                    return 0;
+                }
 
                 int command;
                 if (int.TryParse(input, out command) && command >= 1 && command <= 3)
@@ -147,51 +144,51 @@ namespace WelcomeToParadise
                     return command;
                 }
 
-                Console.WriteLine("Ошибка: введите число от 1 до 3.");
-                Console.WriteLine();
+                Console.WriteLine("Ошибка: введите число от 1 до 3.\n");
             }
         }
 
-        // ═══════════════════════════════════════════════════════════
         // ПОСЛЕДСТВИЯ
-        // ═══════════════════════════════════════════════════════════
         static void ApplyChoiceConsequences(int playerChoice)
         {
-            Console.WriteLine();
-
             switch (playerChoice)
             {
+                case 0:
+                    Console.WriteLine("Вы решили убежать от ответственности...");
+                    isGameRunning = false;
+                    break;
+
                 case 1:
                     ChangeFaith(-1);
-                    ChangeProsperity(-2);
+                    ChangeProsperity(-3);
                     ChangeMadness(+1);
                     Console.WriteLine("Вы отправили отряд Ангарус сопровождать фрегат.");
                     Console.WriteLine("Позже, этот фрегат пропал без вести, судьба Ангаруса неизвестна.");
                     break;
 
                 case 2:
-                    ChangeProsperity(+1);
-                    ChangeFaith(+1);
-                    ChangeMadness(+1);
+                    ChangeProsperity(+2);
+                    ChangeFaith(+2);
+                    ChangeMadness(+0);
                     Console.WriteLine("Вы отправили отряды Ангарус и Иркутус сопровождать фрегат.");
                     Console.WriteLine("Позже, фрегат вновь вышел из варпа, но уже в очень плачевном состоянии.\nВы вышли на связь с Ангарусом, их состав в порядке, вместе с небольшой частью экипажа. Но они сообщили вам, о потере отряда Иркутус.\nИркутус в ходе битвы с еретиками в зеленых раскрасах, потерпел поражение, и был схвачен предателями.\nНужно найти наших братьев! Или они найдут нас...");
                     Console.WriteLine("Экипаж фрегата временно расположился у нас, они оправятся от нападения, и вернуться во флот. Но пока, помогут нам нести службу в Эспандоре");
                     break;
 
                 case 3:
-                    ChangeProsperity(-1);
+                    ChangeProsperity(-2);
                     ChangeFaith(+0);
-                    ChangeMadness(+0);
-                    Console.WriteLine("Вы решили не отправлять отряды на сопровождение.\nПозже вы узнали, что корабль был утерян в варпе, что с ним случилось, куда он пропал? Можно лишь догадываться");
+                    ChangeMadness(+2);
+                    Console.WriteLine("Вы решили не отправлять отряды на сопровождение.\nПозже вы узнали, что корабль был утерян в варпе, что с ним случилось, куда он пропал? Можно лишь догадываться.\n");
+                    break;
+
+                default:
+                    Console.WriteLine("Неизвестная команда.");
                     break;
             }
-
-            Console.WriteLine();
         }
 
-        // ═══════════════════════════════════════════════════════════
         // АРИФМЕТИКА
-        // ═══════════════════════════════════════════════════════════
         static void ChangeFaith(int delta)
         {
             int newValue = currentFaith + delta;
@@ -204,28 +201,27 @@ namespace WelcomeToParadise
 
         static void ChangeProsperity(int delta)
         {
-            int newValue = currentMadness + delta;
+            int newValue = currentProsperity + delta;
 
-            if (newValue < MadnessMinimum) newValue = MadnessMinimum;
+            if (newValue < ProsperityMinimum) newValue = ProsperityMinimum;
 
-            currentMadness = newValue;
+            currentProsperity = newValue;
         }
 
         static void ChangeMadness(int delta)
         {
-            int newValue = currentProsperity + delta;
+            int newValue = currentMadness + delta;
 
-            if (newValue > ProsperityMaximum) newValue = ProsperityMaximum;
+            if (newValue > MadnessMaximum) newValue = MadnessMaximum;
 
-            currentProsperity = newValue;
+            currentMadness = newValue;
         }
-        // ═══════════════════════════════════════════════════════════
+
         // ПРОВЕРКА СОСТОЯНИЙ
-        // ═══════════════════════════════════════════════════════════
         static void CheckGameStates()
         {
-            bool isMadnessCrisis = currentMadness > MadnessCrisisThreshold;
-            bool isProsperityCrisis = currentProsperity < ProsperityMinimum;
+            bool isMadnessCrisis = currentMadness >= MadnessCrisisThreshold;
+            bool isProsperityCrisis = currentProsperity <= ProsperityMinimum;
 
             if (!isMadnessCrisis && !isProsperityCrisis)
             {
@@ -240,7 +236,7 @@ namespace WelcomeToParadise
             }
 
             agonyTurnCounter++;
-            Console.WriteLine("Кризис! Ходов в агонии: " + agonyTurnCounter + "/" + MaxAgonyTurns);
+            Console.WriteLine($"Кризис! Ходов в агонии: {agonyTurnCounter}/{MaxAgonyTurns}");
 
             if (agonyTurnCounter >= MaxAgonyTurns)
             {
@@ -254,24 +250,20 @@ namespace WelcomeToParadise
             if (isMadnessCrisis) currentMadness = 8;
             if (isProsperityCrisis) currentProsperity = 1;
 
-            Console.WriteLine("Народ выжил. Но едва. Ресурсы восстановлены частично.");
-            Console.WriteLine();
+            Console.WriteLine("Народ выжил. Но едва. Ресурсы восстановлены частично.\n");
         }
 
         static void ShowDeathScreen(string reason)
         {
-            Console.WriteLine();
-            Console.WriteLine("+----------------------------------+");
+            Console.WriteLine("\n+----------------------------------+");
             Console.WriteLine("|          ЭКРАН СМЕРТИ            |");
             Console.WriteLine("+----------------------------------+");
-            Console.WriteLine("| " + reason);
+            Console.WriteLine($"{reason}");
             Console.WriteLine("+----------------------------------+");
             isGameRunning = false;
         }
 
-        // ═══════════════════════════════════════════════════════════
         // СДАЧА ХОДА
-        // ═══════════════════════════════════════════════════════════
         static void AdvanceTurn()
         {
             currentTurn++;
