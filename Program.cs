@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace WelcomeToParadise
 {
@@ -26,6 +27,10 @@ namespace WelcomeToParadise
         static int agonyTurnCounter;
         static bool isGameRunning;
 
+        // МАССИВЫ
+        static string[] inventory = new string[3];
+        static int invCount = 0;
+
         // Мейн
         static void Main(string[] args)
         {
@@ -47,8 +52,8 @@ namespace WelcomeToParadise
             while (isGameRunning)
             {
                 DisplayGameScreen();
-                int playerChoice = ReadPlayerCommand();
-                ApplyChoiceConsequences(playerChoice);
+                string[] commandParts = ReadPlayerCommand();
+                ApplyChoiceConsequences(commandParts);
                 CheckGameStates();
 
                 if (isGameRunning)
@@ -74,6 +79,11 @@ namespace WelcomeToParadise
             currentTurn = 1;
             agonyTurnCounter = 0;
             isGameRunning = true;
+
+            for (int i = 0; i < inventory.Length; i++)
+            {
+                inventory[i] = "";
+            }
         }
 
         // ЭКРАН
@@ -93,6 +103,25 @@ namespace WelcomeToParadise
             Console.WriteLine($"\nХод: {currentTurn}");
             Console.WriteLine($"Вера: {currentFaith} Благосостояние: {currentProsperity} Безумие: {currentMadness}\n");
             Console.WriteLine("--------------------------------------\n");
+        }
+        static void DisplayInventory()
+        {
+            Console.WriteLine("\n--- ИНВЕНТАРЬ ---");
+            bool isEmpty = true;
+            int displayNumber = 1;
+
+            for (int i = 0; i < inventory.Length; i++)
+            {
+                if (inventory[i] != "")
+                {
+                    Console.WriteLine($"* {displayNumber} = {inventory[i]}");
+                    displayNumber++;
+                    isEmpty = false;
+                }
+            }
+
+            if (isEmpty) Console.WriteLine("Пусто.");
+            Console.WriteLine("-----------------");
         }
 
         static void DisplayCurrentEvent()
@@ -126,22 +155,38 @@ namespace WelcomeToParadise
         }
 
         // ВВОД
-        static int ReadPlayerCommand()
+        static string[] ReadPlayerCommand()
         {
             while (true)
             {
-                Console.Write("Ваш выбор (1-3): \nДля выхода из игры, напишите 'exit' или 'q'");
+                Console.Write("Ваш выбор (1-3): \nДля выхода из игры, напишите 'exit' или 'q'\nДля захода в инвентарь, напишите 'инвентарь' или 'i'\nДля того, чтобы использовать предмет, напишите 'использовать'\n\n");
                 string input = Console.ReadLine();
 
-                if (input == "exit" || input == "q")
+                if (string.IsNullOrWhiteSpace(input)) continue;
+
+                string[] parts = input.Trim().ToLower().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length == 0) continue;
+
+                if (parts[0] == "exit" || parts[0] == "q")
                 {
-                    return 0;
+                    return new string[] { "exit" };
+                }
+
+                if (parts[0] == "инвентарь" || parts[0] == "i")
+                {
+                    return new string[] { "inventory" };
+                }
+
+                if (parts[0] == "использовать" && parts.Length > 1)
+                {
+                    return new string[] { "use", parts[1] };
                 }
 
                 int command;
-                if (int.TryParse(input, out command) && command >= 1 && command <= 3)
+                if (int.TryParse(parts[0], out command) && command >= 1 && command <= 3)
                 {
-                    return command;
+                    return new string[] { command.ToString() };
                 }
 
                 Console.WriteLine("Ошибка: введите число от 1 до 3.\n");
@@ -149,42 +194,160 @@ namespace WelcomeToParadise
         }
 
         // ПОСЛЕДСТВИЯ
-        static void ApplyChoiceConsequences(int playerChoice)
+        static void ApplyChoiceConsequences(string[] parts)
         {
-            switch (playerChoice)
+            string action = parts[0];
+
+            if (action == "exit")
             {
-                case 0:
-                    Console.WriteLine("Вы решили убежать от ответственности...");
-                    isGameRunning = false;
-                    break;
+                Console.WriteLine("Вы решили убежать от ответственности...");
+                isGameRunning = false;
+                return;
+            }
 
-                case 1:
-                    ChangeFaith(-1);
-                    ChangeProsperity(-3);
-                    ChangeMadness(+1);
-                    Console.WriteLine("Вы отправили отряд Ангарус сопровождать фрегат.");
-                    Console.WriteLine("Позже, этот фрегат пропал без вести, судьба Ангаруса неизвестна.");
-                    break;
+            if (action == "inventory")
+            {
+                ManageInventory();
+                return;
+            }
 
-                case 2:
-                    ChangeProsperity(+2);
-                    ChangeFaith(+2);
-                    ChangeMadness(+0);
-                    Console.WriteLine("Вы отправили отряды Ангарус и Иркутус сопровождать фрегат.");
-                    Console.WriteLine("Позже, фрегат вновь вышел из варпа, но уже в очень плачевном состоянии.\nВы вышли на связь с Ангарусом, их состав в порядке, вместе с небольшой частью экипажа. Но они сообщили вам, о потере отряда Иркутус.\nИркутус в ходе битвы с еретиками в зеленых раскрасах, потерпел поражение, и был схвачен предателями.\nНужно найти наших братьев! Или они найдут нас...");
-                    Console.WriteLine("Экипаж фрегата временно расположился у нас, они оправятся от нападения, и вернуться во флот. Но пока, помогут нам нести службу в Эспандоре");
-                    break;
+            if (action == "use")
+            {
+                UseItem(parts[1]);
+                Console.WriteLine("Нажмите любую клавишу, чтобы продолжить...");
+                Console.ReadKey();
+                return;
+            }
 
-                case 3:
-                    ChangeProsperity(-2);
-                    ChangeFaith(+0);
-                    ChangeMadness(+2);
-                    Console.WriteLine("Вы решили не отправлять отряды на сопровождение.\nПозже вы узнали, что корабль был утерян в варпе, что с ним случилось, куда он пропал? Можно лишь догадываться.\n");
-                    break;
+            int choice;
+            if (int.TryParse(action, out choice))
+            {
+                switch (choice)
+                {
+                    case 1:
+                        ChangeFaith(-1);
+                        ChangeProsperity(-3);
+                        ChangeMadness(+1);
+                        Console.WriteLine("Вы отправили отряд Ангарус сопровождать фрегат.");
+                        Console.WriteLine("Позже, этот фрегат пропал без вести, судьба Ангаруса неизвестна.");
+                        AddItem("Обломок");
+                        break;
 
-                default:
-                    Console.WriteLine("Неизвестная команда.");
-                    break;
+                    case 2:
+                        ChangeProsperity(+2);
+                        ChangeFaith(+2);
+                        ChangeMadness(+0);
+                        Console.WriteLine("Вы отправили отряды Ангарус и Иркутус сопровождать фрегат.");
+                        Console.WriteLine("Позже, фрегат вновь вышел из варпа, но уже в очень плачевном состоянии...");
+                        Console.WriteLine("Иркутус в ходе битвы с еретиками в зеленых раскрасах, потерпел поражение...");
+                        AddItem("Рапорт");
+                        break;
+
+                    case 3:
+                        ChangeProsperity(-2);
+                        ChangeFaith(+0);
+                        ChangeMadness(+2);
+                        Console.WriteLine("Вы решили не отправлять отряды на сопровождение...");
+                        break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Неизвестная команда.");
+            }
+        }
+
+        static void ManageInventory()
+        {
+            Console.Clear();
+            DisplayInventory();
+
+            Console.Write("Введите номер или название предмета для использования (или Enter, чтобы выйти): ");
+            string input = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                UseItem(input.Trim().ToLower());
+                Console.WriteLine("Нажмите любую клавишу, чтобы продолжить...");
+                Console.ReadKey();
+            }
+        }
+        static void AddItem(string item)
+        {
+            if (invCount >= inventory.Length)
+            {
+                Console.WriteLine("[Внимание! Инвентарь полон, предмет потерян.]");
+                return;
+            }
+
+            inventory[invCount] = item;
+            invCount++;
+            Console.WriteLine($"[Получен предмет: {item}]");
+        }
+
+        static void UseItem(string input)
+        {
+            bool itemFound = false;
+            string actualItemName = "";
+            int inventoryIndexToDelete = -1;
+
+            input = input.ToLower();
+
+            if (int.TryParse(input, out int itemNumber))
+            {
+                int currentNumber = 1;
+                for (int i = 0; i < inventory.Length; i++)
+                {
+                    if (inventory[i] != "")
+                    {
+                        if (currentNumber == itemNumber)
+                        {
+                            actualItemName = inventory[i];
+                            inventoryIndexToDelete = i;
+                            itemFound = true;
+                            break;
+                        }
+                        currentNumber++;
+                    }
+                }
+            }
+
+            else
+            {
+                for (int i = 0; i < inventory.Length; i++)
+                {
+                    if (inventory[i].ToLower() == input)
+                    {
+                        actualItemName = inventory[i];
+                        inventoryIndexToDelete = i;
+                        itemFound = true;
+                        break;
+                    }
+                }
+            }
+            if (itemFound)
+            {
+                ApplyItemEffect(actualItemName);
+                inventory[inventoryIndexToDelete] = "";
+            }
+            else
+            {
+                Console.WriteLine($"Предмет '{input}' не найден.");
+            }
+        }
+        static void ApplyItemEffect(string itemName)
+        {
+            itemName = itemName.ToLower();
+
+            if (itemName == "рапорт")
+            {
+                Console.WriteLine("Вы изучили рапорт Ангаруса. Вера укрепилась (+2 Веры).");
+                ChangeFaith(+2);
+            }
+            else if (itemName == "обломок")
+            {
+                Console.WriteLine("Вы вгляделись в обломок. Осознали тщетность бытия (Безумие -2).");
+                ChangeMadness(-2);
             }
         }
 
